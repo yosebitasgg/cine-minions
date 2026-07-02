@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b33">
+<meta name="description" content="Una invitación al cine para Sofia">
+<title>Cinema Banana — Tu invitación</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --yellow: #ffcf33;
+    --yellow-deep: #f2b705;
+    --denim: #2f5aa8;
+    --denim-deep: #1c3c78;
+    --night: #0b1730;
+    --night-2: #0d1b33;
+    --paper: #f7f2e7;
+    --paper-line: #e4dcc6;
+    --gold: #d9b25a;
+    --ink: #23252b;
+    --muted: #8c8674;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
+
+  body {
+    font-family: "Poppins", system-ui, -apple-system, sans-serif;
+    color: #fff;
+    background: radial-gradient(120% 90% at 50% -10%, #16294d 0%, var(--night-2) 42%, var(--night) 100%);
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Rayos de proyector detrás del ticket */
+  .stage {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  }
+  .rays {
+    position: absolute; top: -30%; left: 50%; width: 140vmax; height: 140vmax;
+    transform: translateX(-50%);
+    background: conic-gradient(from 0deg,
+      transparent 0 6deg, rgba(255,207,51,.06) 6deg 12deg,
+      transparent 12deg 24deg, rgba(255,207,51,.05) 24deg 30deg,
+      transparent 30deg 48deg, rgba(255,207,51,.06) 48deg 54deg,
+      transparent 54deg 72deg, rgba(255,207,51,.05) 72deg 78deg,
+      transparent 78deg 96deg, rgba(255,207,51,.06) 96deg 102deg,
+      transparent 102deg 120deg, rgba(255,207,51,.05) 120deg 126deg,
+      transparent 126deg 360deg);
+    animation: spin 60s linear infinite;
+  }
+  @keyframes spin { to { transform: translateX(-50%) rotate(360deg); } }
+
+  .vignette { position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 40%, transparent 40%, rgba(0,0,0,.55) 100%); }
+
+  /* Partículas de polvo flotante */
+  .dust { position: absolute; width: 3px; height: 3px; border-radius: 50%;
+    background: rgba(255,225,150,.5); filter: blur(.4px); animation: float linear infinite; }
+  @keyframes float {
+    from { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: .8; } 90% { opacity: .8; }
+    to { transform: translateY(-110vh) translateX(30px); opacity: 0; }
+  }
+
+  /* ---------------- TICKET ---------------- */
+  .ticket {
+    position: relative; z-index: 2;
+    width: min(430px, 100%);
+    background:
+      linear-gradient(180deg, #fbf7ee 0%, var(--paper) 100%);
+    border-radius: 24px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(217,178,90,.35), inset 0 0 0 1px rgba(255,255,255,.6);
+    overflow: hidden;
+    color: var(--ink);
+    animation: enter 1s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(40px) scale(.94); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  /* Brillo foil que barre el ticket */
+  .ticket::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 48%, transparent 62%);
+    transform: translateX(-120%); animation: sweep 6.5s ease-in-out 1.2s infinite;
+  }
+  @keyframes sweep { 0%{transform:translateX(-120%);} 22%,100%{transform:translateX(120%);} }
+
+  .perf { height: 16px; background: radial-gradient(circle at 11px 0, transparent 0 8px, var(--paper) 8px) repeat-x; background-size: 22px 16px; }
+  .perf.top { background: radial-gradient(circle at 11px 16px, transparent 0 8px, #fbf7ee 8px) repeat-x; background-size: 22px 16px; }
+
+  /* Cabecera */
+  .header {
+    position: relative; padding: 26px 26px 22px; text-align: center;
+    background: linear-gradient(135deg, var(--denim), var(--denim-deep));
+    color: #fff; border-bottom: 2px dashed rgba(255,255,255,.35);
+  }
+  .header .kicker {
+    font-size: .66rem; letter-spacing: .42em; text-transform: uppercase;
+    color: var(--yellow); font-weight: 600; margin-bottom: 6px; padding-left: .42em;
+  }
+  .brand {
+    font-family: "Playfair Display", serif; font-weight: 900;
+    font-size: clamp(1.9rem, 8vw, 2.4rem); line-height: 1; letter-spacing: .5px;
+  }
+  .brand span { color: var(--yellow); }
+  .header .est { margin-top: 8px; font-size: .6rem; letter-spacing: .3em; color: rgba(255,255,255,.7); text-transform: uppercase; }
+
+  /* Minion SVG */
+  .minion-wrap { display: flex; justify-content: center; margin: -6px 0 -2px; }
+  .minion { width: 92px; height: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,.28)); animation: bob 4.5s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0) rotate(-1.5deg);} 50%{transform:translateY(-7px) rotate(1.5deg);} }
+
+  /* Cuerpo */
+  .body { padding: 20px 28px 4px; text-align: center; }
+  .feature-label { font-size: .6rem; letter-spacing: .4em; color: var(--gold); text-transform: uppercase; font-weight: 600; }
+  .feature {
+    font-family: "Playfair Display", serif; font-weight: 900;
+    font-size: clamp(2.7rem, 15vw, 3.6rem); line-height: .95; color: var(--denim-deep);
+    margin: 2px 0 4px; letter-spacing: 1px;
+  }
+  .tagline { font-style: italic; font-family: "Playfair Display", serif; color: var(--muted); font-size: .92rem; }
+
+  .divider { display: flex; align-items: center; gap: 12px; margin: 20px 4px 4px; color: var(--gold); }
+  .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, var(--paper-line), transparent); }
+  .divider svg { width: 18px; height: 18px; }
+
+  .rows { text-align: left; margin: 6px 0; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 11px 0; border-bottom: 1px dashed var(--paper-line); }
+  .row:last-child { border-bottom: none; }
+  .row .label { font-size: .62rem; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+  .row .value { font-size: 1rem; font-weight: 600; color: var(--ink); text-align: right; }
+  .row .value .name { font-family: "Playfair Display", serif; font-weight: 700; color: var(--denim); font-size: 1.15rem; }
+
+  .perk {
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    margin: 16px 0 4px; padding: 14px 16px; border-radius: 14px;
+    background: linear-gradient(135deg, #fff8e4, #fdeec2);
+    border: 1px solid rgba(217,178,90,.5);
+  }
+  .perk .ic { flex: 0 0 auto; width: 34px; height: 34px; color: var(--denim); }
+  .perk .txt strong { display: block; font-size: .9rem; color: var(--denim-deep); font-weight: 700; }
+  .perk .txt small { font-size: .72rem; color: #a07c00; letter-spacing: .06em; }
+
+  .barcode { margin: 20px auto 6px; height: 48px; width: 84%;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 7px, transparent 7px 9px, var(--ink) 9px 10px, transparent 10px 13px); opacity: .88; }
+  .folio { text-align: center; font-size: .64rem; letter-spacing: .45em; color: #9a927c; font-weight: 600; padding-left: .45em; }
+
+  /* Acciones */
+  .actions { padding: 10px 28px 30px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .btn { border: none; cursor: pointer; font-family: "Poppins", sans-serif; font-weight: 600; border-radius: 16px; transition: transform .14s ease, box-shadow .14s ease; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+  .btn-yes {
+    width: 100%; padding: 17px; font-size: 1.08rem; letter-spacing: .04em; color: var(--denim-deep);
+    background: linear-gradient(135deg, var(--yellow) 0%, var(--yellow-deep) 100%);
+    box-shadow: 0 7px 0 #c9930a, 0 14px 24px rgba(0,0,0,.28);
+  }
+  .btn-yes svg { width: 20px; height: 20px; }
+  .btn-yes:hover { transform: translateY(-2px); }
+  .btn-yes:active { transform: translateY(5px); box-shadow: 0 2px 0 #c9930a; }
+  .btn-no { padding: 12px 30px; font-size: .92rem; color: #6b6f78; background: #eae6da; box-shadow: 0 4px 0 #cfcabb; position: relative; z-index: 50; }
+
+  /* Confirmación */
+  .confirm { display: none; padding: 8px 28px 34px; text-align: center; animation: enter .8s cubic-bezier(.16,1,.3,1) both; }
+  .confirm.show { display: block; }
+  .stamp {
+    display: inline-block; border: 3px double var(--denim); color: var(--denim);
+    font-family: "Playfair Display", serif; font-weight: 700; letter-spacing: .12em;
+    padding: 9px 20px; border-radius: 10px; transform: rotate(-7deg); font-size: .95rem;
+    margin-bottom: 18px; animation: stampin .55s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes stampin { from{transform:rotate(-7deg) scale(2.4);opacity:0;} to{transform:rotate(-7deg) scale(1);opacity:1;} }
+  .confirm h2 { font-family: "Playfair Display", serif; color: var(--denim-deep); font-size: 1.65rem; margin-bottom: 10px; }
+  .confirm p { color: #5a5750; font-size: .98rem; line-height: 1.6; }
+  .confirm .sign { margin-top: 16px; font-family: "Playfair Display", serif; font-style: italic; font-size: 1.1rem; color: var(--denim); }
+
+  /* Botón de música flotante */
+  .music-toggle {
+    position: fixed; z-index: 60; top: max(16px, env(safe-area-inset-top)); right: 16px;
+    width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,207,51,.4);
+    background: rgba(20,35,66,.7); backdrop-filter: blur(8px); color: var(--yellow);
+    display: grid; place-items: center; cursor: pointer; transition: transform .15s ease, background .15s ease;
+  }
+  .music-toggle:hover { transform: scale(1.08); background: rgba(30,50,90,.85); }
+  .music-toggle svg { width: 22px; height: 22px; }
+  .music-toggle .wave { transform-origin: center; }
+  .music-toggle.playing .wave { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:.4;} 50%{opacity:1;} }
+
+  /* Elementos que caen (bananas SVG) */
+  .fall { position: fixed; top: -60px; z-index: 40; pointer-events: none; animation: drop linear forwards; }
+  .fall svg { display: block; }
+  @keyframes drop { to { transform: translateY(118vh) rotate(var(--r, 360deg)); } }
+
+  .footer-note { position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255,255,255,.45); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; z-index: 2; }
+
+  @media (min-width: 600px) { .ticket { width: 460px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticket, .confirm, .stamp, .minion, .rays, .ticket::after, .dust { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Fondo cinematográfico -->
+  <div class="stage" aria-hidden="true">
+    <div class="rays"></div>
+    <div class="vignette"></div>
+    <div id="dustField"></div>
+  </div>
+
+  <!-- Control de música -->
+  <button class="music-toggle" id="musicToggle" aria-label="Reproducir música">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"/>
+      <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+      <path class="wave" d="M9 9l12-2" opacity="0"/>
+    </svg>
+  </button>
+
+  <main class="ticket" role="main">
+    <div class="perf top"></div>
+
+    <header class="header">
+      <div class="kicker">Función privada · Butaca reservada</div>
+      <div class="brand">CINEMA <span>BANANA</span></div>
+      <div class="est">Admit One · Est. hoy, para siempre</div>
+    </header>
+
+    <div class="minion-wrap" aria-hidden="true">
+      <!-- Minion vectorial original -->
+      <svg class="minion" viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffda5c"/><stop offset="1" stop-color="#f2b705"/>
+          </linearGradient>
+          <linearGradient id="denimG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3a67b8"/><stop offset="1" stop-color="#28477f"/>
+          </linearGradient>
+        </defs>
+        <!-- pelo -->
+        <g stroke="#3a2f1c" stroke-width="2.4" stroke-linecap="round">
+          <path d="M50 16 L46 6"/><path d="M60 14 L60 4"/><path d="M70 16 L74 6"/>
+          <path d="M42 20 L36 12"/><path d="M78 20 L84 12"/>
+        </g>
+        <!-- cuerpo -->
+        <rect x="24" y="18" width="72" height="112" rx="36" fill="url(#body)"/>
+        <!-- overol -->
+        <path d="M24 96 q36 22 72 0 v10 q0 24 -24 24 h-24 q-24 0 -24 -24 z" fill="url(#denimG)"/>
+        <rect x="45" y="104" width="30" height="20" rx="4" fill="#2b4d88"/>
+        <path d="M45 104 h30 v3 h-30z" fill="#1f3a6b" opacity=".4"/>
+        <!-- tirantes -->
+        <path d="M40 92 L45 108 M80 92 L75 108" stroke="#28477f" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <circle cx="45" cy="106" r="2.4" fill="#f2b705"/><circle cx="75" cy="106" r="2.4" fill="#f2b705"/>
+        <!-- banda de goggle -->
+        <rect x="20" y="52" width="80" height="12" rx="6" fill="#4a4a4a"/>
+        <!-- goggles -->
+        <circle cx="60" cy="58" r="22" fill="#c9ccce"/>
+        <circle cx="60" cy="58" r="17" fill="#efeeea"/>
+        <circle cx="60" cy="58" r="13" fill="#fff"/>
+        <circle cx="62" cy="58" r="6.5" fill="#7a4a25"/>
+        <circle cx="63" cy="58" r="3" fill="#1a1a1a"/>
+        <circle cx="60.5" cy="55.5" r="1.6" fill="#fff"/>
+        <!-- boca -->
+        <path d="M50 84 q10 9 20 0" fill="none" stroke="#3a2f1c" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- brazos -->
+        <path d="M24 84 q-8 8 -6 20" fill="none" stroke="url(#body)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M96 84 q8 8 6 20" fill="none" stroke="url(#body)" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="18" cy="106" r="5.5" fill="#2b2b2b"/><circle cx="102" cy="106" r="5.5" fill="#2b2b2b"/>
+        <!-- pies -->
+        <rect x="42" y="128" width="14" height="12" rx="4" fill="#2b2b2b"/>
+        <rect x="64" y="128" width="14" height="12" rx="4" fill="#2b2b2b"/>
+      </svg>
+    </div>
+
+    <section class="body" id="mainBody">
+      <div class="feature-label">Presenta</div>
+      <div class="feature">MINIONS</div>
+      <div class="tagline">una tarde de risas, tú y yo</div>
+
+      <div class="divider" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v16H4z"/><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></svg>
+      </div>
+
+      <div class="rows">
+        <div class="row">
+          <span class="label">Butaca reservada para</span>
+          <span class="value"><span class="name">Sofia Segura</span></span>
+        </div>
+        <div class="row">
+          <span class="label">Te invita</span>
+          <span class="value">Yoseba Mireles</span>
+        </div>
+        <div class="row">
+          <span class="label">Función</span>
+          <span class="value">Próximamente · tú eliges el día</span>
+        </div>
+        <div class="row">
+          <span class="label">Sala · Fila</span>
+          <span class="value">Banana · Fila TÚ</span>
+        </div>
+      </div>
+
+      <div class="perk">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 21h8l1-11H7l1 11z"/><path d="M6 10h12"/><path d="M9 10a3 3 0 0 1 6 0"/><path d="M12 7V4"/>
+        </svg>
+        <div class="txt">
+          <strong>Incluye una Yogocup antes de la película</strong>
+          <small>Pide todo lo que quieras — sin límite</small>
+        </div>
+      </div>
+
+      <div class="barcode" aria-hidden="true"></div>
+      <div class="folio">N.º B · A · N · A · N · A</div>
+    </section>
+
+    <div class="actions" id="actions">
+      <button class="btn btn-yes" id="yesBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        Acepto la invitación
+      </button>
+      <button class="btn btn-no" id="noBtn">Ahora no</button>
+    </div>
+
+    <section class="confirm" id="confirm">
+      <div class="stamp">Boleto confirmado</div>
+      <h2>Es una cita, Sofia</h2>
+      <p>Nos vemos para ver a los Minions,<br>con una Yogocup y todo lo que se te antoje.</p>
+      <p class="sign">Con cariño, Yoseba</p>
+    </section>
+
+    <div class="perf bottom"></div>
+  </main>
+
+  <div class="footer-note">Hecho con cariño para ti</div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- Polvo flotante ---- */
+  (function dust(){
+    if (reduce) return;
+    const field = document.getElementById('dustField');
+    const n = window.innerWidth < 500 ? 22 : 40;
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div');
+      d.className = 'dust';
+      d.style.left = Math.random() * 100 + 'vw';
+      d.style.bottom = '-10px';
+      const dur = 9 + Math.random() * 12;
+      d.style.animationDuration = dur + 's';
+      d.style.animationDelay = (-Math.random() * dur) + 's';
+      const s = 1.5 + Math.random() * 3;
+      d.style.width = s + 'px'; d.style.height = s + 'px';
+      d.style.opacity = 0.3 + Math.random() * 0.5;
+      field.appendChild(d);
+    }
+  })();
+
+  /* ---- Botón "Ahora no": se escapa ---- */
+  const noBtn = document.getElementById('noBtn');
+  function runAway(e) {
+    if (e) e.preventDefault();
+    const pad = 14;
+    const w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+    const maxX = Math.max(pad, window.innerWidth - w - pad);
+    const maxY = Math.max(pad, window.innerHeight - h - pad);
+    const x = pad + Math.random() * (maxX - pad);
+    const y = pad + Math.random() * (maxY - pad);
+    noBtn.style.position = 'fixed';
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+    noBtn.style.margin = '0';
+    const cur = parseFloat(noBtn.dataset.scale || '1');
+    const next = Math.max(0.62, cur - 0.06);
+    noBtn.dataset.scale = next;
+    noBtn.style.transform = 'scale(' + next + ')';
+  }
+  noBtn.addEventListener('mouseover', runAway);
+  noBtn.addEventListener('touchstart', runAway, { passive: false });
+  noBtn.addEventListener('click', runAway);
+
+  /* ---- Música ---- */
+  const audio = new Audio('assets/music.mp3');
+  audio.loop = true; audio.volume = 0;
+  const musicToggle = document.getElementById('musicToggle');
+  let playing = false;
+
+  function fadeTo(target, done) {
+    const step = target > audio.volume ? 0.03 : -0.03;
+    clearInterval(audio._fade);
+    audio._fade = setInterval(() => {
+      let v = audio.volume + step;
+      if ((step > 0 && v >= target) || (step < 0 && v <= target)) { v = target; clearInterval(audio._fade); if (done) done(); }
+      audio.volume = Math.min(1, Math.max(0, v));
+    }, 40);
+  }
+  function play() {
+    audio.play().then(() => { playing = true; musicToggle.classList.add('playing'); fadeTo(0.5); }).catch(()=>{});
+  }
+  function pause() { fadeTo(0, () => audio.pause()); playing = false; musicToggle.classList.remove('playing'); }
+
+  musicToggle.addEventListener('click', () => { playing ? pause() : play(); });
+  // Intenta iniciar en la primera interacción del usuario
+  const kick = () => { if (!playing) play(); document.removeEventListener('pointerdown', kick); };
+  document.addEventListener('pointerdown', kick);
+
+  /* ---- Aceptar: confirmación + lluvia de bananas ---- */
+  const yesBtn = document.getElementById('yesBtn');
+  const actions = document.getElementById('actions');
+  const confirm = document.getElementById('confirm');
+
+  const bananaSVG = '<svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M6 8c2 12 12 18 22 16-3 3-9 5-14 3C8 25 4 16 6 8z" fill="#ffcf33" stroke="#e0a900" stroke-width="1.4"/><path d="M6 8c1-1 2-1 2 1" stroke="#7a5a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M28 24c1 0 2 .6 1.6 2" stroke="#5c4a2a" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  yesBtn.addEventListener('click', () => {
+    actions.style.display = 'none';
+    document.getElementById('mainBody').style.display = 'none';
+    document.querySelector('.minion-wrap').style.display = 'none';
+    confirm.classList.add('show');
+    if (!playing) play();
+    if (!reduce) bananaRain();
+  });
+
+  function bananaRain() {
+    let count = 0;
+    const timer = setInterval(() => {
+      const el = document.createElement('div');
+      el.className = 'fall';
+      el.innerHTML = bananaSVG;
+      el.style.left = Math.random() * 100 + 'vw';
+      const dur = 3 + Math.random() * 3;
+      el.style.animationDuration = dur + 's';
+      el.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      const scale = 0.6 + Math.random() * 1;
+      el.style.transform = 'scale(' + scale + ')';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000);
+      if (++count > 70) clearInterval(timer);
+    }, 130);
+  }
+</script>
+</body>
+</html>
